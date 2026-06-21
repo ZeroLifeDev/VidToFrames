@@ -3,82 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VidToFrames</title>
+    <title>VidToFrames Pro</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="titlebar">VidToFrames</div>
-    <div class="container">
-        <header class="header">
-            <h1>VidToFrames</h1>
-            <p>Extract high-quality frames from any video</p>
-        </header>
-
-        <main class="main-content">
-            <div class="card glass">
-                <h2>1. Select Video</h2>
-                <button id="btn-select-video" class="btn primary">Choose Video File</button>
-                <div id="video-info" class="info-box hidden">
-                    <p><strong>File:</strong> <span id="info-path"></span></p>
-                    <p><strong>Resolution:</strong> <span id="info-res"></span></p>
-                    <p><strong>FPS:</strong> <span id="info-fps"></span></p>
-                    <p><strong>Duration:</strong> <span id="info-duration"></span>s</p>
-                </div>
-            </div>
-
-            <div class="card glass">
-                <h2>2. Extraction Settings</h2>
-                
-                <div class="form-group">
-                    <label for="output-format">Output Format</label>
-                    <select id="output-format" class="input-element">
-                        <option value="png" selected>PNG (Lossless, High Quality)</option>
-                        <option value="jpg">JPEG (Compressed)</option>
-                    </select>
-                </div>
-
-                <div class="form-group" id="quality-group" style="display:none;">
-                    <label for="quality-slider">JPEG Quality: <span id="quality-value">100</span>%</label>
-                    <input type="range" id="quality-slider" min="1" max="100" value="100" class="slider input-element">
-                </div>
-
-                <div class="form-group">
-                    <label for="extraction-mode">Extraction Mode</label>
-                    <select id="extraction-mode" class="input-element">
-                        <option value="all">Extract All Frames</option>
-                        <option value="fps">By Frames Per Second (FPS)</option>
-                        <option value="interval">Extract 1 in every N frames</option>
-                    </select>
-                </div>
-
-                <div class="form-group hidden" id="frame-value-group">
-                    <label id="frame-value-label" for="frame-value-input">Value:</label>
-                    <input type="number" id="frame-value-input" class="input-element" min="1" value="1">
-                </div>
-            </div>
-
-            <div class="card glass">
-                <h2>3. Output Destination</h2>
-                <button id="btn-select-dir" class="btn secondary">Choose Output Folder</button>
-                <div id="dir-info" class="info-box hidden">
-                    <p><strong>Saving to:</strong> <span id="info-dir"></span></p>
-                </div>
-            </div>
+    <div class="capcut-layout">
+        
+        <!-- Top Half -->
+        <div class="cc-top">
             
-            <div class="action-buttons">
-                <button id="btn-start" class="btn accent" disabled>Start Extraction</button>
-                <button id="btn-cancel" class="btn danger hidden">Cancel Extraction</button>
+            <!-- Left Panel: Media Pool -->
+            <div class="cc-left-panel">
+                <div class="panel-header">Media & Destination</div>
+                <div class="cc-panel-body">
+                    <div class="section">
+                        <div class="section-title">INPUT VIDEO</div>
+                        <button id="btn-select-video" class="btn">Select Video</button>
+                        <div id="video-info" class="info-block hidden">
+                            <div class="info-row"><span class="label">File:</span><span id="info-path" class="value" title=""></span></div>
+                            <div class="info-row"><span class="label">Res:</span><span id="info-res" class="value"></span></div>
+                            <div class="info-row"><span class="label">FPS:</span><span id="info-fps" class="value"></span></div>
+                            <div class="info-row"><span class="label">Dur:</span><span id="info-duration" class="value"></span></div>
+                        </div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">OUTPUT FOLDER</div>
+                        <button id="btn-select-dir" class="btn">Select Destination</button>
+                        <div id="dir-info" class="info-block hidden">
+                            <div class="info-row"><span class="label">Path:</span><span id="info-dir" class="value" title=""></span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div id="progress-container" class="hidden">
-                <div class="progress-bar-wrapper">
-                    <div id="progress-bar" class="progress-bar"></div>
+            <!-- Center Panel: Video Player -->
+            <div class="cc-center-panel">
+                <div class="video-wrapper">
+                    <video id="preview-player" class="hidden"></video>
+                    <div id="video-placeholder">No Media Selected</div>
                 </div>
-                <p id="progress-text">Extracting: 0 frames</p>
+                <div class="player-controls">
+                    <span id="time-current" class="time-readout">00:00:00.0</span>
+                    <button class="btn-play" id="btn-play-pause">▶</button>
+                    <span id="time-total" class="time-readout">00:00:00.0</span>
+                </div>
             </div>
-        </main>
+
+            <!-- Right Panel: Properties/Settings -->
+            <div class="cc-right-panel">
+                <div class="panel-header">Export Properties</div>
+                <div class="cc-panel-scroll">
+                    
+                    <div class="prop-group">
+                        <label>Image Format</label>
+                        <select id="output-format" class="input">
+                            <option value="auto">Auto (Best Quality PNG)</option>
+                            <option value="png">PNG (Lossless)</option>
+                            <option value="jpeg">JPEG</option>
+                            <option value="webp">WebP</option>
+                            <option value="tiff">TIFF (Lossless)</option>
+                            <option value="bmp">BMP (Uncompressed)</option>
+                            <option value="tga">TGA (Truevision)</option>
+                            <option value="dpx">DPX (Film Standard)</option>
+                            <option value="gif">GIF</option>
+                        </select>
+                    </div>
+
+                    <div class="prop-group hidden" id="quality-group">
+                        <label>Quality: <span id="quality-value">100</span></label>
+                        <input type="range" id="quality-slider" min="1" max="100" value="100" class="input slider">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Extraction Mode</label>
+                        <select id="extraction-mode" class="input">
+                            <option value="all">Extract All Frames</option>
+                            <option value="fps">Custom Framerate (FPS)</option>
+                            <option value="interval">Extract 1 in every N frames</option>
+                        </select>
+                    </div>
+
+                    <div class="prop-group hidden" id="frame-value-group">
+                        <label id="frame-value-label">Value</label>
+                        <input type="number" id="frame-value-input" class="input text-input" min="1" value="1">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Resolution Scaling</label>
+                        <select id="resolution-scaling" class="input">
+                            <option value="original">Original (No Scaling)</option>
+                            <option value="4k">4K (3840p)</option>
+                            <option value="2k">2K (2560p)</option>
+                            <option value="1080p">1080p Full HD</option>
+                            <option value="720p">720p HD</option>
+                            <option value="480p">480p SD</option>
+                        </select>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="prop-group">
+                        <label>Frame Prefix</label>
+                        <input type="text" id="frame-prefix" class="input text-input" value="frame_" placeholder="e.g. frame_">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Rotation</label>
+                        <select id="rotate-filter" class="input">
+                            <option value="none">None</option>
+                            <option value="cw">90° Clockwise</option>
+                            <option value="ccw">90° Counter-Clockwise</option>
+                            <option value="180">180°</option>
+                        </select>
+                    </div>
+
+                    <div class="prop-group checkbox-row">
+                        <input type="checkbox" id="flip-h"> <label for="flip-h">Flip H</label>
+                        <input type="checkbox" id="flip-v" style="margin-left:10px;"> <label for="flip-v">Flip V</label>
+                    </div>
+
+                    <div class="prop-group checkbox-row">
+                        <input type="checkbox" id="grayscale"> <label for="grayscale">Extract as Grayscale</label>
+                    </div>
+
+                    <hr class="divider">
+
+                    <div class="panel-header" style="padding-left:0; background:transparent; border:none;">Color & Image Tuning</div>
+
+                    <div class="prop-group">
+                        <label>Brightness: <span id="val-brightness">0.0</span></label>
+                        <input type="range" id="filter-brightness" min="-1.0" max="1.0" step="0.05" value="0.0" class="input slider">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Contrast: <span id="val-contrast">1.0</span></label>
+                        <input type="range" id="filter-contrast" min="-2.0" max="2.0" step="0.1" value="1.0" class="input slider">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Saturation: <span id="val-saturation">1.0</span></label>
+                        <input type="range" id="filter-saturation" min="0.0" max="3.0" step="0.1" value="1.0" class="input slider">
+                    </div>
+
+                    <div class="prop-group">
+                        <label>Sharpen: <span id="val-sharpen">0.0</span></label>
+                        <input type="range" id="filter-sharpen" min="0" max="2.0" step="0.1" value="0.0" class="input slider">
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Half: Timeline -->
+        <div class="cc-bottom">
+            <div class="timeline-header">
+                <div class="timeline-tools">
+                    <button class="btn btn-tool" id="btn-set-in" title="Set In Point ([)">[ Set In</button>
+                    <button class="btn btn-tool" id="btn-set-out" title="Set Out Point (])">Set Out ]</button>
+                    <button class="btn btn-tool" id="btn-reset-trim">Reset Range</button>
+                </div>
+                <div class="timeline-readout">
+                    Range: <span id="time-start-readout" class="readout-val">0.0</span>s to <span id="time-end-readout" class="readout-val">0.0</span>s
+                </div>
+            </div>
+
+            <div class="timeline-track-container">
+                <canvas id="timeline-ruler" height="24"></canvas>
+                <div class="scrubber-track" id="scrubber-track">
+                    <div class="scrubber-bg"></div>
+                    <div class="filmstrip-container" id="filmstrip-container"></div>
+                    
+                    <div class="work-area-dim left" id="dim-left"></div>
+                    <div class="work-area-dim right" id="dim-right"></div>
+                    
+                    <div class="trim-region" id="trim-region"></div>
+                    <div class="trim-handle left" id="trim-left"></div>
+                    <div class="trim-handle right" id="trim-right"></div>
+                    
+                    <div class="scrubber-playhead" id="scrubber-playhead">
+                        <svg class="playhead-triangle" width="16" height="16" viewBox="0 0 16 16">
+                            <polygon points="0,0 16,0 16,8 8,16 0,8" fill="#3b82f6"/>
+                        </svg>
+                        <div class="playhead-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-bar">
+                <div class="export-status">
+                    <div id="progress-container" class="hidden">
+                        <div class="progress-track">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div id="progress-text" class="status-text">Ready</div>
+                    </div>
+                </div>
+                <div class="export-actions">
+                    <button id="btn-cancel" class="btn btn-danger hidden">Cancel</button>
+                    <button id="btn-start" class="btn btn-export" disabled>Extract Frames</button>
+                </div>
+            </div>
+        </div>
+
     </div>
+    
+    <!-- Hidden Elements for Filmstrip Generation -->
+    <video id="thumb-generator" class="hidden" muted></video>
+    <canvas id="thumb-canvas" class="hidden"></canvas>
+    <div id="filmstrip-loader" class="hidden">Generating Filmstrip...</div>
+
     <script src="renderer.js"></script>
 </body>
 </html>
